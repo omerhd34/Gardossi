@@ -19,5 +19,11 @@
   t('structuredClone', window.structuredClone);
   t('Array.at', [].at);
   t('URL.canParse', URL.canParse);
+  try {
+   (0, Function('return (class C{static{x=1}})'));
+   t('class static block', true);
+  } catch (e) {
+   t('class static block', false);
+  }
   document.getElementById('o').innerText = r.join('\n');
  </script>
