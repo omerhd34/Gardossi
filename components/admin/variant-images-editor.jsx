@@ -126,16 +126,18 @@ export function VariantImagesEditor({
       {uploading ? "Yükleniyor…" : "Görsel yükle"}
      </Button>
      {isDragging || uploadStatus || visibleImages.length === 0 ? (
-      <p className="min-w-0 truncate text-sm text-muted-foreground">
-       {isDragging
-        ? "Görselleri bırakın"
-        : uploadStatus || "Görseli buraya sürükleyip bırakabilirsiniz."}
-      </p>
+      <span className="flex min-h-7 min-w-0 flex-1 items-center">
+       <span className="truncate text-sm text-muted-foreground">
+        {isDragging
+         ? "Görselleri bırakın"
+         : uploadStatus || "Görseli buraya sürükleyip bırakabilirsiniz."}
+       </span>
+      </span>
      ) : null}
      {visibleImages.length > 0 ? (
-      <p className="ml-auto shrink-0 text-sm text-muted-foreground">
+      <span className="ml-auto flex min-h-7 shrink-0 items-center text-sm text-muted-foreground">
        {visibleImages.length} görsel
-      </p>
+      </span>
      ) : null}
     </div>
 
