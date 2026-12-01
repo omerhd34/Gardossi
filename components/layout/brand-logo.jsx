@@ -20,16 +20,21 @@ const logoHeightClasses = {
 };
 
 export const brandLogoMobileNavWrapperClass =
- "[&_.brand-logo-image]:h-12! sm:max-lg:[&_.brand-logo-image]:h-14! lg:[&_.brand-logo-image]:h-20! xl:[&_.brand-logo-image]:h-[5.25rem]! ultra:[&_.brand-logo-image]:h-24! tv:[&_.brand-logo-image]:h-28!";
+ "[&_.brand-logo-image]:h-(--glass-mobile-logo-size)! lg:[&_.brand-logo-image]:h-20! xl:[&_.brand-logo-image]:h-[5.25rem]! ultra:[&_.brand-logo-image]:h-24! tv:[&_.brand-logo-image]:h-28!";
 
 export const brandLogoMobileNavHomeWrapperClass =
- "[&_.brand-logo-image]:h-13! sm:max-lg:[&_.brand-logo-image]:h-15! lg:[&_.brand-logo-image]:h-20! xl:[&_.brand-logo-image]:h-[5.5rem]! ultra:[&_.brand-logo-image]:h-[6.25rem]! tv:[&_.brand-logo-image]:h-28!";
+ "[&_.brand-logo-image]:h-(--glass-mobile-logo-size)! lg:[&_.brand-logo-image]:h-20! xl:[&_.brand-logo-image]:h-[5.5rem]! ultra:[&_.brand-logo-image]:h-[6.25rem]! tv:[&_.brand-logo-image]:h-28!";
 
 export const brandLogoDesktopNavWrapperClass = "[&_.brand-logo-image]:h-20!";
 
-export function BrandLogoLink({ href = "/", size = "md", className }) {
+export const brandLogoMobileNavLinkClass =
+ "m-0! -mx-0! -my-0! p-0! shadow-none";
+
+export function BrandLogoLink({ href = "/", size = "md", fitNav = false, className }) {
  const { t } = useTranslations();
- const logoHeightClass = logoHeightClasses[size] ?? logoHeightClasses.md;
+ const logoHeightClass = fitNav
+  ? null
+  : (logoHeightClasses[size] ?? logoHeightClasses.md);
 
  return (
   <Link

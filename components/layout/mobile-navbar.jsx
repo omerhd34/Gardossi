@@ -5,6 +5,7 @@ import { Menu, Search } from "@/lib/icons";
 import {
  BrandLogoLink,
  brandLogoMobileNavHomeWrapperClass,
+ brandLogoMobileNavLinkClass,
  brandLogoMobileNavWrapperClass,
 } from "@/components/layout/brand-logo";
 import { HeaderSearchForm } from "@/components/layout/header-search-form";
@@ -62,21 +63,23 @@ export function MobileNavbar({
 
  return (
   <div className={containerPremiumClass} aria-label={t("nav.mobileMenu")}>
-   <div className="flex min-h-[calc(var(--glass-mobile-btn-size)+0.875rem)] items-center justify-between gap-3 pt-3.5 md:mobile-layout:min-h-[calc(var(--glass-mobile-btn-size)+1rem)] md:mobile-layout:gap-4 md:mobile-layout:pt-4 lg:min-h-24 lg:gap-6 lg:pt-3.5 lg:pb-1">
+   <div
+    className={cn(
+     "mobile-nav-bar__row flex items-center justify-between gap-3 py-3.5 md:mobile-layout:gap-4 md:mobile-layout:py-4 lg:min-h-24 lg:gap-6 lg:py-3.5"
+    )}
+   >
     <div
      className={cn(
-      "block h-fit w-fit shrink-0 self-center p-0 leading-none",
-      isHome
-       ? cn("min-w-0 self-center", brandLogoMobileNavHomeWrapperClass)
-       : brandLogoMobileNavWrapperClass
+      "mobile-nav-bar__logo flex min-h-0 shrink-0 items-center",
+      isHome ? brandLogoMobileNavHomeWrapperClass : brandLogoMobileNavWrapperClass
      )}
     >
-     <BrandLogoLink size="xl" />
+     <BrandLogoLink fitNav className={brandLogoMobileNavLinkClass} />
     </div>
 
-    <div className="flex shrink-0 flex-nowrap items-center gap-1.5 md:mobile-layout:gap-2 lg:gap-2.5">
-     <span className="lg:hidden">{searchButton}</span>
-     <div className="hidden lg:block">
+    <div className="mobile-nav-bar__actions flex shrink-0 flex-nowrap items-center gap-1.5 md:mobile-layout:gap-2 lg:gap-2.5">
+     <span className="inline-flex items-center lg:hidden">{searchButton}</span>
+     <div className="hidden items-center lg:flex">
       <HeaderSearchForm
        query={searchQuery}
        onQueryChange={onSearchQueryChange}
