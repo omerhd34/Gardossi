@@ -1,6 +1,16 @@
 @import "tailwindcss";
 @config "../../tailwind.config.js";
 
+@supports not (height: 1dvh) {
+  .min-h-dvh {
+    min-height: 100vh;
+  }
+
+  .h-dvh {
+    height: 100vh;
+  }
+}
+
 @theme {
   --breakpoint-sm: 640px;
   --breakpoint-md: 768px;

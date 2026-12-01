@@ -1,7 +1,8 @@
 const config = {
-  plugins: {
-    "@tailwindcss/postcss": {},
-  },
+ plugins: {
+  "@tailwindcss/postcss": {},
+  "@csstools/postcss-cascade-layers": {},
+ },
 };
 
 export default config;
