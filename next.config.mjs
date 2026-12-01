@@ -6,6 +6,7 @@ const modernPolyfill = fileURLToPath(new URL("./lib/modern-polyfill.js", import.
 const nextConfig = {
  productionBrowserSourceMaps: true,
  reactCompiler: true,
+ transpilePackages: ["next"],
  turbopack: {
   resolveAlias: {
    "../build/polyfills/polyfill-module": "./lib/modern-polyfill.js",
