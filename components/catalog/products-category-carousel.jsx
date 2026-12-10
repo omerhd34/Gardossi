@@ -81,7 +81,7 @@ export function ProductsCategoryCarousel({ activeSlug, className }) {
           <CategoryCoverPicture
            group={category.group}
            alt={category.label}
-           sizes="20vw"
+           sizes="(min-width: 1440px) 640px, 28vw"
            className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
           />
          ) : null}

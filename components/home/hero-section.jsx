@@ -7,6 +7,8 @@ import { useTranslations } from "@/contexts/locale-provider";
 import { HeroChevronLeft, HeroChevronRight } from "@/lib/icons";
 import {
  HERO_IMAGE_BREAKPOINTS,
+ HERO_IMAGE_QUALITY,
+ HERO_IMAGE_SIZES,
  HERO_MOBILE_IMAGE,
 } from "@/lib/content/hero-image-settings";
 import { buildHeroSlides } from "@/lib/i18n/hero-slides-data";
@@ -15,7 +17,6 @@ import { DESKTOP_LAYOUT_MQ } from "@/lib/layout/breakpoints";
 import { cn } from "@/lib/utils";
 
 const HERO_AUTOPLAY_MS = 3_000;
-const HERO_IMAGE_QUALITY = 60;
 
 function isHeroDesktopViewport() {
  return window.matchMedia(DESKTOP_LAYOUT_MQ).matches;
@@ -38,7 +39,7 @@ function HeroSlideImage({ slide, priority, className }) {
    alt: "",
    width,
    height,
-   sizes: "100vw",
+   sizes: HERO_IMAGE_SIZES,
    quality: HERO_IMAGE_QUALITY,
    priority,
   });
@@ -50,7 +51,7 @@ function HeroSlideImage({ slide, priority, className }) {
   alt: "",
   width: HERO_MOBILE_IMAGE.width,
   height: HERO_MOBILE_IMAGE.height,
-  sizes: "100vw",
+  sizes: HERO_IMAGE_SIZES,
   quality: HERO_IMAGE_QUALITY,
   priority,
  });

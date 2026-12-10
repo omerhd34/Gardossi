@@ -45,7 +45,7 @@ export function ProductsCategoryGrid() {
       <CategoryCoverPicture
        group={category.group}
        alt={category.label}
-       sizes="(max-width: 768px) 50vw, (max-width: 120rem) 33vw, 640px"
+       sizes="(max-width: 768px) 50vw, (max-width: 1440px) 34vw, 1280px"
        className="object-cover transition-transform duration-200 ease-out active:duration-75 group-hover/card:scale-[1.03] motion-reduce:duration-150"
       />
       <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/45 via-black/5 to-transparent" />

@@ -51,7 +51,7 @@ export function MobileProductsCategoryGrid({ onClose, variant = "default" }) {
          <CategoryCoverPicture
           group={category.group}
           alt={category.label}
-          sizes="(max-width: 640px) 50vw, (max-width: 1440px) 45vw, (max-width: 160rem) 22vw, 360px"
+          sizes="(max-width: 640px) 50vw, (max-width: 1440px) 45vw, 960px"
           className="object-cover transition-transform duration-700 ease-out scale-[1.03] group-hover:scale-[1.05] lg:scale-[1.04] lg:group-hover:scale-[1.06]"
          />
          <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/45 via-black/5 to-transparent lg:from-black/40 lg:via-transparent lg:to-transparent" />
@@ -71,7 +71,7 @@ export function MobileProductsCategoryGrid({ onClose, variant = "default" }) {
         <CategoryCoverPicture
          group={category.group}
          alt={category.label}
-         sizes="(max-width: 640px) 50vw, (max-width: 1440px) 45vw, 240px"
+         sizes="(max-width: 640px) 50vw, (max-width: 1440px) 45vw, 720px"
          className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
         />
         <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/50 via-black/10 to-black/5" />

@@ -1,11 +1,11 @@
 import { getImageProps } from "next/image";
 import {
  HERO_IMAGE_BREAKPOINTS,
+ HERO_IMAGE_QUALITY,
+ HERO_IMAGE_SIZES,
  HERO_LCP_PRELOAD_MEDIA,
  HERO_MOBILE_IMAGE,
 } from "@/lib/content/hero-image-settings";
-
-const HERO_IMAGE_QUALITY = 60;
 
 const heroImageDimensions = Object.fromEntries(
  [...HERO_IMAGE_BREAKPOINTS, HERO_MOBILE_IMAGE].map(({ key, width, height }) => [
@@ -21,7 +21,7 @@ function buildPreloadLink({ imageKey, src, media }) {
   alt: "",
   width,
   height,
-  sizes: "100vw",
+  sizes: HERO_IMAGE_SIZES,
   quality: HERO_IMAGE_QUALITY,
   priority: true,
  });

@@ -24,7 +24,7 @@ export function ProductImagePicture({
  fill = true,
  contained = false,
  priority = false,
- quality = 60,
+ quality = 75,
  draggable = false,
 }) {
  const resolved = resolveProductImageUrls(image);

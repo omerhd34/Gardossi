@@ -67,12 +67,12 @@ export function ProductCard({
        alt={primaryImage.alt ?? product.name}
        sizes={
         isCatalog
-         ? "(max-width: 640px) 100vw, (max-width: 160rem) 46vw, 920px"
+         ? "(max-width: 640px) 100vw, (max-width: 1440px) 50vw, 1600px"
          : isFeatured
-          ? "(max-width: 640px) calc(100vw - 2rem), (max-width: 1280px) 50vw, (max-width: 160rem) 42vw, 960px"
+          ? "(max-width: 640px) 100vw, (max-width: 1440px) 50vw, 1400px"
           : "(max-width: 768px) 50vw, 25vw"
        }
-       quality={60}
+       quality={75}
        className="size-full object-cover transition-transform duration-500 group-hover/card:scale-[1.03]"
        priority={priority}
       />

@@ -42,7 +42,8 @@ function ProductMenuCard({ item, onNavigate }) {
      src={item.image}
      alt={item.label}
      fill
-     sizes="(max-width: 768px) 50vw, (max-width: 1280px) 28vw, 22vw"
+     sizes="(max-width: 768px) 50vw, (max-width: 1440px) 28vw, 800px"
+     quality={75}
      className="object-cover transition-transform duration-200 ease-out active:duration-75 group-hover:scale-[1.04] motion-reduce:duration-150"
     />
     <div className="absolute inset-0 bg-linear-to-t from-black/52 via-black/8 to-transparent" />

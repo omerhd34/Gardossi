@@ -24,7 +24,7 @@ export function CategoryCoverPicture({
  sizes = "(max-width: 768px) 50vw, 33vw",
  fill = true,
  priority = false,
- quality = 60,
+ quality = 75,
 }) {
  const resolved = images ?? getCategoryGroupCoverImages(group);
  if (!resolved?.mobile) return null;
