@@ -11,6 +11,102 @@
   }
 }
 
+@supports not (aspect-ratio: 1 / 1) {
+  .aspect-5\/4,
+  .aspect-4\/3,
+  .aspect-3\/2,
+  .aspect-4\/5,
+  .aspect-16\/10,
+  .aspect-3\/1,
+  .aspect-2\/3,
+  .aspect-9\/16,
+  .aspect-video {
+    position: relative;
+    height: 0;
+  }
+
+  .aspect-5\/4 {
+    padding-bottom: 80%;
+  }
+
+  .aspect-4\/3 {
+    padding-bottom: 75%;
+  }
+
+  .aspect-3\/2 {
+    padding-bottom: 66.6667%;
+  }
+
+  .aspect-4\/5 {
+    padding-bottom: 125%;
+  }
+
+  .aspect-16\/10 {
+    padding-bottom: 62.5%;
+  }
+
+  .aspect-3\/1 {
+    padding-bottom: 33.3333%;
+  }
+
+  .aspect-2\/3 {
+    padding-bottom: 150%;
+  }
+
+  .aspect-9\/16 {
+    padding-bottom: 177.7778%;
+  }
+
+  .aspect-video {
+    padding-bottom: 56.25%;
+  }
+
+  .aspect-auto {
+    height: auto;
+    padding-bottom: 0;
+  }
+
+  @media (min-width: 640px) {
+    .sm\:aspect-3\/2 {
+      height: 0;
+      padding-bottom: 66.6667%;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .min-\[48rem\]\:aspect-16\/10 {
+      height: 0;
+      padding-bottom: 62.5%;
+    }
+  }
+
+  @media (min-width: 49rem) {
+    .min-\[49rem\]\:aspect-auto {
+      height: auto;
+      padding-bottom: 0;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .lg\:aspect-auto {
+      height: auto;
+      padding-bottom: 0;
+    }
+
+    .lg\:aspect-4\/3 {
+      height: 0;
+      padding-bottom: 75%;
+    }
+  }
+
+  @media (min-width: 1152px) {
+    .detail-grid\:aspect-16\/10 {
+      height: 0;
+      padding-bottom: 62.5%;
+    }
+  }
+}
+
 @theme {
   --breakpoint-sm: 640px;
   --breakpoint-md: 768px;
