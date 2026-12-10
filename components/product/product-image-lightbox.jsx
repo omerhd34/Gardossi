@@ -25,64 +25,79 @@ import { cn } from "@/lib/utils";
 const SWIPE_THRESHOLD = 48;
 const SLIDE_DURATION_MS = 750;
 
+function lightboxCursor(paths) {
+ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="rgba(0,0,0,0.78)" stroke="rgba(255,255,255,0.4)" stroke-width="1"/><g fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" transform="translate(8 8)">${paths}</g></svg>`;
+ return `url("data:image/svg+xml,${encodeURIComponent(svg)}") 20 20, pointer`;
+}
+
+const lightboxZoomCursor = lightboxCursor(
+ '<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>'
+);
+const lightboxZoomOutCursor = lightboxCursor(
+ '<path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/>'
+);
+
 function LightboxImage({
  image,
  alt,
  isFullscreen = false,
  onToggleFullscreen,
  toggleLabel,
- interactive = true,
- flanked = false,
 }) {
- const frameClassName = cn(
-  "inline-flex max-h-full max-w-full items-center justify-center",
-  interactive &&
-  "cursor-zoom-in text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40",
-  isFullscreen && interactive && "cursor-zoom-out"
- );
-
  const saveGuardProps = {
+  onClick: (event) => {
+   event.stopPropagation();
+   onToggleFullscreen?.();
+  },
   onContextMenu: preventImageSaveInteraction,
   onDragStart: preventImageSaveInteraction,
  };
 
- const imageElement = (
-  <ProductImagePicture
-   image={image}
-   alt={alt}
-   contained
-   sizes={isFullscreen ? "100vw" : "(max-width: 1024px) 100vw, 90vw"}
-   draggable={false}
-   className={cn(
-    productProtectedImageClass,
-    flanked && "md:max-w-[calc(100cqw-7rem)] min-[1100px]:max-w-[100cqw]",
-    !isFullscreen && lightboxImageFrameClass,
-    isFullscreen && "rounded-none border-0 bg-transparent shadow-none"
-   )}
-   priority
-  />
- );
+ const cursor = isFullscreen ? lightboxZoomOutCursor : lightboxZoomCursor;
 
- if (!interactive) {
+ if (isFullscreen) {
   return (
-   <div className={frameClassName} {...saveGuardProps}>
-    {imageElement}
-   </div>
+   <button
+    type="button"
+    className="absolute inset-0 h-full w-full"
+    style={{ cursor }}
+    aria-label={toggleLabel}
+    {...saveGuardProps}
+   >
+    <ProductImagePicture
+     image={image}
+     alt={alt}
+     sizes="100vw"
+     quality={92}
+     draggable={false}
+     className={cn(
+      productProtectedImageClass,
+      "rounded-none border-0 bg-transparent object-cover shadow-none"
+     )}
+     priority
+    />
+   </button>
   );
  }
 
  return (
   <button
    type="button"
-   onClick={(event) => {
-    event.stopPropagation();
-    onToggleFullscreen?.();
-   }}
-   className={frameClassName}
+   className="relative inline-flex max-h-full max-w-full items-center justify-center"
+   style={{ cursor }}
    aria-label={toggleLabel}
    {...saveGuardProps}
   >
-   {imageElement}
+   <ProductImagePicture
+    image={image}
+    alt={alt}
+    contained
+    sizes="(max-width: 1024px) 100vw, 90vw"
+    quality={92}
+    draggable={false}
+    className={cn(productProtectedImageClass, lightboxImageFrameClass)}
+    priority
+   />
   </button>
  );
 }
@@ -390,15 +405,15 @@ export function ProductImageLightbox({
    <div
     className={cn(
      isFullscreen
-      ? "fixed inset-0 z-10 h-dvh w-full"
-      : "absolute inset-0 flex h-full w-full items-center justify-center px-3 pt-16 pb-6 sm:px-4 lg:pt-20"
+      ? "absolute inset-0 z-10 h-full w-full"
+      : "absolute inset-0 z-10 flex h-full w-full items-center justify-center px-3 pt-16 pb-6 sm:px-4 lg:pt-20"
     )}
    >
     <div
      className={cn(
       lightboxStageClass,
       "@container-size",
-      isFullscreen && "h-dvh w-full max-w-none"
+      isFullscreen ? "h-dvh w-full max-w-none" : "max-w-7xl"
      )}
      onTouchStart={handleTouchStart}
      onTouchEnd={handleTouchEnd}
@@ -407,6 +422,7 @@ export function ProductImageLightbox({
       <div
        className={cn(
         "flex max-h-full min-h-0 w-full items-center justify-center",
+        isFullscreen && "h-full",
         images.length > 1 && "md:gap-3 min-[1100px]:gap-0"
        )}
       >
@@ -424,7 +440,12 @@ export function ProductImageLightbox({
         </div>
        ) : null}
 
-       <div className="relative min-w-0">
+       <div
+        className={cn(
+         "relative min-w-0",
+         isFullscreen && "h-full min-h-0 w-full"
+        )}
+       >
         {transition && images[transition.from] ? (
          <div
           key={`exit-${transition.from}-${visibleIndex}`}
@@ -441,7 +462,6 @@ export function ProductImageLightbox({
            }
            isFullscreen={isFullscreen}
            interactive={false}
-           flanked={images.length > 1}
           />
          </div>
         ) : null}
@@ -449,7 +469,7 @@ export function ProductImageLightbox({
         <div
          key={`active-${visibleIndex}`}
          className={cn(
-          "relative z-2",
+          isFullscreen ? "absolute inset-0 z-2" : "relative z-2",
           transition
            ? getEnterClass(transition.direction)
            : showOpenAnimation
@@ -463,7 +483,6 @@ export function ProductImageLightbox({
           isFullscreen={isFullscreen}
           onToggleFullscreen={toggleFullscreen}
           toggleLabel={fullscreenToggleLabel}
-          flanked={images.length > 1}
          />
         </div>
 
