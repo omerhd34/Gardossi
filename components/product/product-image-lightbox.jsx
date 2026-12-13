@@ -24,6 +24,29 @@ import { cn } from "@/lib/utils";
 
 const SWIPE_THRESHOLD = 48;
 const SLIDE_DURATION_MS = 750;
+const MAX_ZOOM = 4;
+const MIN_PINCH_SCALE = 0.85;
+const DOUBLE_TAP_ZOOM = 2.5;
+const DOUBLE_TAP_DELAY_MS = 280;
+const TAP_MOVE_TOLERANCE = 10;
+const TOUCH_CLICK_GUARD_MS = 800;
+const INITIAL_ZOOM = { scale: 1, x: 0, y: 0, animate: false };
+
+function touchDistance(a, b) {
+ return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+}
+
+function touchMidpoint(a, b) {
+ return {
+  x: (a.clientX + b.clientX) / 2,
+  y: (a.clientY + b.clientY) / 2,
+ };
+}
+
+function clampOffset(value, size, scale) {
+ const max = Math.max(0, (size * scale - size) / 2);
+ return Math.min(max, Math.max(-max, value));
+}
 
 function lightboxCursor(paths) {
  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="rgba(0,0,0,0.78)" stroke="rgba(255,255,255,0.4)" stroke-width="1"/><g fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" transform="translate(8 8)">${paths}</g></svg>`;
@@ -62,6 +85,7 @@ function LightboxImage({
     className="absolute inset-0 h-full w-full"
     style={{ cursor }}
     aria-label={toggleLabel}
+    data-lightbox-image=""
     {...saveGuardProps}
    >
     <ProductImagePicture
@@ -72,7 +96,7 @@ function LightboxImage({
      draggable={false}
      className={cn(
       productProtectedImageClass,
-      "rounded-none border-0 bg-transparent object-cover shadow-none"
+      "rounded-none border-0 bg-transparent object-contain shadow-none"
      )}
      priority
     />
@@ -86,6 +110,7 @@ function LightboxImage({
    className="relative inline-flex max-h-full max-w-full items-center justify-center"
    style={{ cursor }}
    aria-label={toggleLabel}
+   data-lightbox-image=""
    {...saveGuardProps}
   >
    <ProductImagePicture
@@ -138,10 +163,13 @@ function LightboxControlButton({
 function LightboxNavButton({
  direction,
  label,
- isTransitioning,
+ transitionDirection,
  onClick,
  className,
 }) {
+ const isTransitioning = transitionDirection != null;
+ const isLoading = transitionDirection === (direction === "next" ? 1 : -1);
+
  return (
   <LightboxControlButton
    variant="dark"
@@ -153,7 +181,7 @@ function LightboxNavButton({
    className={className}
    aria-label={label}
   >
-   {isTransitioning ? (
+   {isLoading ? (
     <Loader2Icon className="size-5 animate-spin" aria-hidden="true" />
    ) : direction === "prev" ? (
     <ChevronLeft className="size-6" aria-hidden="true" />
@@ -187,8 +215,16 @@ export function ProductImageLightbox({
  const [transition, setTransition] = useState(null);
  const [showOpenAnimation, setShowOpenAnimation] = useState(false);
  const [isFullscreen, setIsFullscreen] = useState(false);
+ const [zoom, setZoom] = useState(INITIAL_ZOOM);
  const overlayRef = useRef(null);
- const touchStartX = useRef(null);
+ const imageBoxRef = useRef(null);
+ const zoomLayerRef = useRef(null);
+ const zoomRef = useRef(INITIAL_ZOOM);
+ const gestureRef = useRef(null);
+ const lastTapRef = useRef(null);
+ const singleTapTimerRef = useRef(null);
+ const lastTouchEndRef = useRef(0);
+ const ignoreClickUntilRef = useRef(0);
  const isTransitioningRef = useRef(false);
  const skipTransitionRef = useRef(true);
  const transitionTimerRef = useRef(null);
@@ -237,7 +273,13 @@ export function ProductImageLightbox({
 
   const direction = index > visibleIndex ? 1 : -1;
   isTransitioningRef.current = true;
-  setTransition({ from: visibleIndex, direction });
+  const box = imageBoxRef.current?.getBoundingClientRect();
+  setTransition({
+   from: visibleIndex,
+   direction,
+   width: box?.width ?? 0,
+   height: box?.height ?? 0,
+  });
   setVisibleIndex(index);
 
   clearTransitionTimer();
@@ -290,7 +332,6 @@ export function ProductImageLightbox({
     return;
    }
   } catch {
-   // Tarayıcı tam ekranı desteklemiyorsa CSS moduna düş.
   }
 
   setIsFullscreen((current) => !current);
@@ -313,7 +354,102 @@ export function ProductImageLightbox({
   }
  }, [open]);
 
+ const applyZoom = useCallback((next) => {
+  zoomRef.current = next;
+  setZoom(next);
+ }, []);
+
+ const resetZoom = useCallback(
+  (animate = false) => applyZoom({ ...INITIAL_ZOOM, animate }),
+  [applyZoom]
+ );
+
+ const cancelSingleTap = useCallback(() => {
+  if (singleTapTimerRef.current !== null) {
+   window.clearTimeout(singleTapTimerRef.current);
+   singleTapTimerRef.current = null;
+  }
+ }, []);
+
+ useEffect(() => {
+  cancelSingleTap();
+  gestureRef.current = null;
+  lastTapRef.current = null;
+  resetZoom();
+ }, [visibleIndex, isFullscreen, open, cancelSingleTap, resetZoom]);
+
+ useEffect(() => () => cancelSingleTap(), [cancelSingleTap]);
+
+ useEffect(() => {
+  if (!open) return undefined;
+
+  const preventGesture = (event) => event.preventDefault();
+  document.addEventListener("gesturestart", preventGesture);
+  return () => document.removeEventListener("gesturestart", preventGesture);
+ }, [open]);
+
+ const getLayerMetrics = useCallback(() => {
+  const layer = zoomLayerRef.current;
+  if (!layer) return null;
+
+  const target = layer.querySelector("img") ?? layer;
+  const rect = target.getBoundingClientRect();
+  const { scale, x, y } = zoomRef.current;
+
+  return {
+   cx: rect.left + rect.width / 2 - x,
+   cy: rect.top + rect.height / 2 - y,
+   width: rect.width / scale,
+   height: rect.height / scale,
+  };
+ }, []);
+
+ const zoomAt = useCallback(
+  (pointX, pointY, scale) => {
+   const metrics = getLayerMetrics();
+   if (!metrics) return;
+
+   const current = zoomRef.current;
+   const localX = (pointX - metrics.cx - current.x) / current.scale;
+   const localY = (pointY - metrics.cy - current.y) / current.scale;
+
+   applyZoom({
+    scale,
+    x: clampOffset(pointX - metrics.cx - scale * localX, metrics.width, scale),
+    y: clampOffset(pointY - metrics.cy - scale * localY, metrics.height, scale),
+    animate: true,
+   });
+  },
+  [applyZoom, getLayerMetrics]
+ );
+
+ const settleZoom = useCallback(() => {
+  const current = zoomRef.current;
+  if (current.scale < 1.05) {
+   resetZoom(true);
+   return;
+  }
+
+  const metrics = getLayerMetrics();
+  if (!metrics) return;
+
+  applyZoom({
+   scale: current.scale,
+   x: clampOffset(current.x, metrics.width, current.scale),
+   y: clampOffset(current.y, metrics.height, current.scale),
+   animate: true,
+  });
+ }, [applyZoom, getLayerMetrics, resetZoom]);
+
+ const handleImageClick = useCallback(() => {
+  if (Date.now() - lastTouchEndRef.current < TOUCH_CLICK_GUARD_MS) return;
+  toggleFullscreen();
+ }, [toggleFullscreen]);
+
  const handleBackdropClick = useCallback(async () => {
+  if (zoomRef.current.scale > 1) return;
+  if (Date.now() < ignoreClickUntilRef.current) return;
+
   if (document.fullscreenElement === overlayRef.current) {
    try {
     await document.exitFullscreen();
@@ -360,25 +496,192 @@ export function ProductImageLightbox({
   };
  }, [open, goPrev, goNext, onClose, isFullscreen]);
 
+ const startPan = (touch, extra = {}) => {
+  const current = zoomRef.current;
+  gestureRef.current = {
+   type: current.scale > 1 ? "pan" : "swipe",
+   startX: touch.clientX,
+   startY: touch.clientY,
+   originX: current.x,
+   originY: current.y,
+   metrics: getLayerMetrics(),
+   moved: false,
+   multi: false,
+   onImage: false,
+   ...extra,
+  };
+ };
+
+ const handleTap = (x, y, onImage) => {
+  const now = Date.now();
+  const last = lastTapRef.current;
+  const isZoomed = zoomRef.current.scale > 1;
+
+  if (
+   last &&
+   now - last.time < DOUBLE_TAP_DELAY_MS &&
+   Math.hypot(x - last.x, y - last.y) < 40
+  ) {
+   lastTapRef.current = null;
+   cancelSingleTap();
+   if (isZoomed) resetZoom(true);
+   else zoomAt(x, y, DOUBLE_TAP_ZOOM);
+   return;
+  }
+
+  if (!onImage && !isZoomed) {
+   lastTapRef.current = null;
+   return;
+  }
+
+  lastTapRef.current = { time: now, x, y };
+  if (!onImage || isZoomed) return;
+
+  cancelSingleTap();
+  singleTapTimerRef.current = window.setTimeout(() => {
+   singleTapTimerRef.current = null;
+   toggleFullscreen();
+  }, DOUBLE_TAP_DELAY_MS);
+ };
+
  const handleTouchStart = (event) => {
-  touchStartX.current = event.touches[0]?.clientX ?? null;
+  const { touches } = event;
+
+  if (touches.length >= 2) {
+   cancelSingleTap();
+   lastTapRef.current = null;
+
+   const [a, b] = [touches[0], touches[1]];
+   const center = touchMidpoint(a, b);
+   const metrics = getLayerMetrics();
+   const current = zoomRef.current;
+
+   gestureRef.current = {
+    type: "pinch",
+    startDistance: touchDistance(a, b) || 1,
+    startScale: current.scale,
+    metrics,
+    localX: metrics ? (center.x - metrics.cx - current.x) / current.scale : 0,
+    localY: metrics ? (center.y - metrics.cy - current.y) / current.scale : 0,
+   };
+   return;
+  }
+
+  const touch = touches[0];
+  if (!touch) return;
+
+  startPan(touch, {
+   onImage: Boolean(event.target.closest?.("[data-lightbox-image]")),
+  });
+ };
+
+ const handleTouchMove = (event) => {
+  const gesture = gestureRef.current;
+  if (!gesture) return;
+
+  if (gesture.type === "pinch") {
+   if (event.touches.length < 2 || !gesture.metrics) return;
+
+   const [a, b] = [event.touches[0], event.touches[1]];
+   const center = touchMidpoint(a, b);
+   const { metrics } = gesture;
+   const scale = Math.min(
+    MAX_ZOOM,
+    Math.max(
+     MIN_PINCH_SCALE,
+     (gesture.startScale * touchDistance(a, b)) / gesture.startDistance
+    )
+   );
+   const clampScale = Math.max(scale, 1);
+
+   applyZoom({
+    scale,
+    x: clampOffset(center.x - metrics.cx - scale * gesture.localX, metrics.width, clampScale),
+    y: clampOffset(center.y - metrics.cy - scale * gesture.localY, metrics.height, clampScale),
+    animate: false,
+   });
+   return;
+  }
+
+  const touch = event.touches[0];
+  if (!touch || event.touches.length !== 1) return;
+
+  const dx = touch.clientX - gesture.startX;
+  const dy = touch.clientY - gesture.startY;
+  if (!gesture.moved && Math.hypot(dx, dy) > TAP_MOVE_TOLERANCE) {
+   gesture.moved = true;
+  }
+
+  if (gesture.type === "pan" && gesture.metrics) {
+   const { scale } = zoomRef.current;
+   applyZoom({
+    scale,
+    x: clampOffset(gesture.originX + dx, gesture.metrics.width, scale),
+    y: clampOffset(gesture.originY + dy, gesture.metrics.height, scale),
+    animate: false,
+   });
+  }
  };
 
  const handleTouchEnd = (event) => {
-  if (touchStartX.current === null) return;
+  lastTouchEndRef.current = Date.now();
 
-  const endX = event.changedTouches[0]?.clientX;
-  if (endX == null) return;
+  const gesture = gestureRef.current;
+  if (!gesture) return;
 
-  const delta = endX - touchStartX.current;
-  touchStartX.current = null;
+  if (gesture.type === "pinch") {
+   ignoreClickUntilRef.current = Date.now() + TOUCH_CLICK_GUARD_MS;
 
-  if (Math.abs(delta) < SWIPE_THRESHOLD) return;
-  if (delta > 0) goPrev();
+   if (event.touches.length === 1) {
+    startPan(event.touches[0], { type: "pan", moved: true, multi: true });
+    return;
+   }
+
+   if (event.touches.length === 0) {
+    gestureRef.current = null;
+    settleZoom();
+   }
+   return;
+  }
+
+  if (event.touches.length > 0) return;
+  gestureRef.current = null;
+
+  const touch = event.changedTouches[0];
+  if (!touch) return;
+
+  if (gesture.multi) {
+   settleZoom();
+   return;
+  }
+
+  if (!gesture.moved) {
+   handleTap(touch.clientX, touch.clientY, gesture.onImage);
+   return;
+  }
+
+  ignoreClickUntilRef.current = Date.now() + TOUCH_CLICK_GUARD_MS;
+
+  if (gesture.type !== "swipe") return;
+
+  const dx = touch.clientX - gesture.startX;
+  const dy = touch.clientY - gesture.startY;
+  if (Math.abs(dx) < SWIPE_THRESHOLD) return;
+  if (Math.abs(dx) < Math.abs(dy) * 1.2) return;
+
+  if (dx > 0) goPrev();
   else goNext();
  };
 
- const isTransitioning = transition !== null;
+ const handleTouchCancel = () => {
+  gestureRef.current = null;
+  settleZoom();
+ };
+
+ const isZoomed = zoom.scale > 1;
+
+ const showPrev = hasPrev || transition?.direction === -1;
+ const showNext = hasNext || transition?.direction === 1;
  const activeImage = images[visibleIndex] ?? current;
  const fullscreenToggleLabel = isFullscreen
   ? t("product.exitFullscreen")
@@ -392,7 +695,7 @@ export function ProductImageLightbox({
   <div
    ref={overlayRef}
    className={cn(
-    "fixed inset-0 z-100 h-dvh min-h-dvh w-full animate-in duration-300 fade-in-0",
+    "fixed inset-0 z-100 h-dvh min-h-dvh w-full touch-none animate-in duration-300 fade-in-0",
     isFullscreen
      ? "bg-black"
      : "bg-black/78 supports-backdrop-filter:backdrop-blur-md"
@@ -416,7 +719,9 @@ export function ProductImageLightbox({
       isFullscreen ? "h-dvh w-full max-w-none" : "max-w-7xl"
      )}
      onTouchStart={handleTouchStart}
+     onTouchMove={handleTouchMove}
      onTouchEnd={handleTouchEnd}
+     onTouchCancel={handleTouchCancel}
     >
      <div className="flex h-full w-full items-center justify-center">
       <div
@@ -428,11 +733,11 @@ export function ProductImageLightbox({
       >
        {images.length > 1 ? (
         <div className="hidden w-11 shrink-0 justify-center md:flex min-[1100px]:hidden">
-         {hasPrev ? (
+         {showPrev ? (
           <LightboxNavButton
            direction="prev"
            label={t("product.previousImage")}
-           isTransitioning={isTransitioning}
+           transitionDirection={transition?.direction}
            onClick={goPrev}
            className="size-11"
           />
@@ -445,6 +750,12 @@ export function ProductImageLightbox({
          "relative min-w-0",
          isFullscreen && "h-full min-h-0 w-full"
         )}
+        ref={imageBoxRef}
+        style={
+         transition && !isFullscreen
+          ? { minWidth: transition.width, minHeight: transition.height }
+          : undefined
+        }
        >
         {transition && images[transition.from] ? (
          <div
@@ -477,29 +788,46 @@ export function ProductImageLightbox({
             : null
          )}
         >
-         <LightboxImage
-          image={activeImage}
-          alt={activeImage.alt ?? t("product.productImage")}
-          isFullscreen={isFullscreen}
-          onToggleFullscreen={toggleFullscreen}
-          toggleLabel={fullscreenToggleLabel}
-         />
+         <div
+          ref={zoomLayerRef}
+          className={cn(
+           "origin-center",
+           isFullscreen
+            ? "absolute inset-0"
+            : "flex items-center justify-center"
+          )}
+          style={{
+           transform: `translate3d(${zoom.x}px, ${zoom.y}px, 0) scale(${zoom.scale})`,
+           transition: zoom.animate
+            ? "transform 220ms cubic-bezier(0.22, 1, 0.36, 1)"
+            : "none",
+           willChange: isZoomed ? "transform" : undefined,
+          }}
+         >
+          <LightboxImage
+           image={activeImage}
+           alt={activeImage.alt ?? t("product.productImage")}
+           isFullscreen={isFullscreen}
+           onToggleFullscreen={handleImageClick}
+           toggleLabel={fullscreenToggleLabel}
+          />
+         </div>
         </div>
 
-        {hasPrev ? (
+        {showPrev && !isZoomed ? (
          <LightboxNavButton
           direction="prev"
           label={t("product.previousImage")}
-          isTransitioning={isTransitioning}
+          transitionDirection={transition?.direction}
           onClick={goPrev}
           className="absolute top-1/2 left-3 z-20 size-11 -translate-y-1/2 md:hidden"
          />
         ) : null}
-        {hasNext ? (
+        {showNext && !isZoomed ? (
          <LightboxNavButton
           direction="next"
           label={t("product.nextImage")}
-          isTransitioning={isTransitioning}
+          transitionDirection={transition?.direction}
           onClick={goNext}
           className="absolute top-1/2 right-3 z-20 size-11 -translate-y-1/2 md:hidden"
          />
@@ -508,11 +836,11 @@ export function ProductImageLightbox({
 
        {images.length > 1 ? (
         <div className="hidden w-11 shrink-0 justify-center md:flex min-[1100px]:hidden">
-         {hasNext ? (
+         {showNext ? (
           <LightboxNavButton
            direction="next"
            label={t("product.nextImage")}
-           isTransitioning={isTransitioning}
+           transitionDirection={transition?.direction}
            onClick={goNext}
            className="size-11"
           />
@@ -566,20 +894,20 @@ export function ProductImageLightbox({
     </div>
    </header>
 
-   {hasPrev ? (
+   {showPrev ? (
     <LightboxNavButton
      direction="prev"
      label={t("product.previousImage")}
-     isTransitioning={isTransitioning}
+     transitionDirection={transition?.direction}
      onClick={goPrev}
      className="absolute top-1/2 left-6 z-20 hidden size-12 -translate-y-1/2 min-[1100px]:flex"
     />
    ) : null}
-   {hasNext ? (
+   {showNext ? (
     <LightboxNavButton
      direction="next"
      label={t("product.nextImage")}
-     isTransitioning={isTransitioning}
+     transitionDirection={transition?.direction}
      onClick={goNext}
      className="absolute top-1/2 right-6 z-20 hidden size-12 -translate-y-1/2 min-[1100px]:flex"
     />
