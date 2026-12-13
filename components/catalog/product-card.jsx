@@ -24,7 +24,7 @@ export function ProductCard({
  showFavoriteButton = false,
  omitCategoryInLabel = false,
 }) {
- const { locale } = useLocale();
+ const { locale, t } = useLocale();
  const primaryImage = getPrimaryProductImage(product);
  const imageUrl = getPrimaryImageUrl(product);
  const isCatalog = variant === "catalog";
@@ -34,6 +34,7 @@ export function ProductCard({
  });
  const displayPrice = getProductDisplayPrice(product);
  const priceLabel = formatProductPrice(displayPrice, locale);
+ const isOnSale = Boolean(product.isOnSale);
  const badgeClassName = cn(
   "inline-flex scale-100 rounded-full font-medium transition-[scale] duration-200 ease-out active:duration-75 hover:scale-[1.08] motion-reduce:duration-150",
   isCatalog
@@ -94,15 +95,31 @@ export function ProductCard({
       </OverlaySurface>
      ) : null}
 
-     <OverlaySurface
+     <div
       className={cn(
-       badgeClassName,
-       "absolute inset-x-3 bottom-3 z-10 w-fit max-w-full min-w-0 origin-bottom-left text-left leading-snug line-clamp-2",
-       "lg:inset-x-4 lg:bottom-4 ultra:inset-x-5 ultra:bottom-5 tv:inset-x-6 tv:bottom-6"
+       "absolute inset-x-3 bottom-3 z-10 flex items-end justify-between gap-2",
+       "lg:inset-x-4 lg:bottom-4 ultra:inset-x-5 ultra:bottom-5 ultra:gap-3 tv:inset-x-6 tv:bottom-6 tv:gap-4"
       )}
      >
-      {bottomLabel}
-     </OverlaySurface>
+      <OverlaySurface
+       className={cn(
+        badgeClassName,
+        "w-fit max-w-full min-w-0 origin-bottom-left text-left leading-snug line-clamp-2"
+       )}
+      >
+       {bottomLabel}
+      </OverlaySurface>
+      {isOnSale ? (
+       <span
+        className={cn(
+         badgeClassName,
+         "w-fit shrink-0 origin-bottom-right border border-white/35 bg-sale/65 font-semibold backdrop-blur-sm uppercase tracking-wide text-white shadow-[0_4px_16px_rgb(0_0_0/18%)]"
+        )}
+       >
+        {t("product.onSale")}
+       </span>
+      ) : null}
+     </div>
     </Link>
 
     {showFavoriteButton ? (

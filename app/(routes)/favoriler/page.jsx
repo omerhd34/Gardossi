@@ -19,6 +19,7 @@ export default async function FavorilerPage() {
     name: product.name,
     displayPrice: getProductDisplayPrice(product),
     createdAt: product.createdAt,
+    isOnSale: Boolean(product.isOnSale),
    },
   ])
  );

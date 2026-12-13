@@ -105,6 +105,7 @@ function createEmptyProduct(categoryGroupId = "") {
   sortOrder: 1,
   isPublished: true,
   isFeatured: false,
+  isOnSale: false,
   featuredOrder: 1,
   categoryGroupId,
   priceTotal: "",
@@ -536,6 +537,13 @@ export function ProductForm({
         onCheckedChange={(checked) => updateField("isPublished", Boolean(checked))}
        />
        <span className="text-sm">Yayında</span>
+      </label>
+      <label className="flex cursor-pointer items-center gap-2">
+       <Checkbox
+        checked={Boolean(form.isOnSale)}
+        onCheckedChange={(checked) => updateField("isOnSale", Boolean(checked))}
+       />
+       <span className="text-sm">Kampanyalı fiyat</span>
       </label>
       <div className="flex items-center gap-2">
        <label

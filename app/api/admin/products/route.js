@@ -122,6 +122,7 @@ export async function POST(request) {
      ...cornerStandard,
      sortOrder: requestedSortOrder,
      isPublished: body.isPublished !== false,
+     isOnSale: Boolean(body.isOnSale),
      isFeatured,
      featuredOrder: isFeatured ? requestedFeaturedOrder : 0,
      categoryGroupId,

@@ -24,7 +24,7 @@ import {
  productDetailPriceTotalLabelClass,
 } from "@/lib/layout/product-styles";
 import { useLocale } from "@/contexts/locale-provider";
-import { Heart, HeartFilled, Payments } from "@/lib/icons";
+import { Heart, HeartFilled, Payments, SaleTag } from "@/lib/icons";
 import {
  getDisplayPriceItems,
  getFormattedProductPriceParts,
@@ -380,6 +380,16 @@ export function ProductDetailLeft({
       onClick={onViewDimensions}
      />
     </>
+   ) : null}
+
+   {product.isOnSale ? (
+    <Link
+     href="/kampanya"
+     className="flex w-full cursor-pointer items-center gap-3 rounded-3xl border border-sale/0 bg-sale/65 backdrop-blur-sm px-5 py-4 text-base font-semibold text-white uppercase tracking-wide no-underline shadow-[0_1px_3px_rgb(0_0_0/4%)] touch-manipulation transition-[background-color,box-shadow,transform] duration-200 hover:bg-sale/75 hover:shadow-[0_4px_16px_rgb(0_0_0/12%)] active:scale-[0.98] active:duration-75 motion-reduce:active:scale-100 ultra:gap-4 ultra:rounded-4xl ultra:px-6 ultra:py-5 ultra:text-lg tv:gap-5 tv:px-7 tv:py-6 tv:text-xl"
+    >
+     <SaleTag className="size-5 shrink-0 ultra:size-6 tv:size-7" aria-hidden />
+     <span>{t("product.onSale")}</span>
+    </Link>
    ) : null}
   </div>
  ) : null;

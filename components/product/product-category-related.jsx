@@ -24,7 +24,7 @@ export function ProductCategoryRelated({
  categoryLabel,
  panelId = "related-panel",
 }) {
- const { locale } = useLocale();
+ const { locale, t } = useLocale();
  const [open, setOpen] = useState([panelId]);
 
  if (products.length === 0) return null;
@@ -75,6 +75,11 @@ export function ProductCategoryRelated({
           <p className="line-clamp-2 text-sm font-semibold text-charcoal ultra:text-base tv:text-lg">
            {productLabel}
           </p>
+          {product.isOnSale ? (
+           <span className="-mt-3 flex w-fit rounded-full bg-sale/65 backdrop-blur-sm px-2.5 py-0.5 text-[0.65rem] leading-tight font-semibold tracking-wide text-white uppercase ultra:mt-0 ultra:px-3 ultra:py-1 ultra:text-xs tv:px-4 tv:py-1.5 tv:text-sm">
+            {t("product.onSale")}
+           </span>
+          ) : null}
          </div>
         </Link>
        );

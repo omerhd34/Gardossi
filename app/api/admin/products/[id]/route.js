@@ -182,6 +182,7 @@ export async function PUT(request, { params }) {
        ? requestedSortOrder
        : Math.max(1, existing.sortOrder || 1),
      isPublished: body.isPublished ?? existing.isPublished,
+     isOnSale: Boolean(body.isOnSale ?? existing.isOnSale),
      isFeatured,
      featuredOrder: isFeatured
       ? featuredOrderChanged || featuredAdded
