@@ -7,6 +7,7 @@ import {
  StatusActionLink,
  StatusPage,
 } from "@/components/status/status-page";
+import { ArrowRightIcon, RetryIcon } from "@/lib/icons";
 
 export function ErrorView({ error, reset }) {
  const { t } = useTranslations();
@@ -22,9 +23,13 @@ export function ErrorView({ error, reset }) {
    description={t("status.error.description")}
   >
    <StatusActionButton onClick={reset} primary>
+    <RetryIcon className="size-4 shrink-0" aria-hidden="true" />
     {t("status.error.tryAgain")}
    </StatusActionButton>
-   <StatusActionLink href="/">{t("status.error.goHome")}</StatusActionLink>
+   <StatusActionLink href="/">
+    {t("status.error.goHome")}
+    <ArrowRightIcon className="size-4 shrink-0" aria-hidden="true" />
+   </StatusActionLink>
   </StatusPage>
  );
 }

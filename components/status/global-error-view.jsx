@@ -9,6 +9,7 @@ import {
  StatusActionLink,
  StatusPage,
 } from "@/components/status/status-page";
+import { ArrowRightIcon, RetryIcon } from "@/lib/icons";
 
 function getClientLocale() {
  if (typeof document === "undefined") return "tr";
@@ -38,9 +39,13 @@ export function GlobalErrorView({ error, reset }) {
    className="min-h-[70dvh]!"
   >
    <StatusActionButton onClick={reset} primary>
+    <RetryIcon className="size-4 shrink-0" aria-hidden="true" />
     {copy.tryAgain}
    </StatusActionButton>
-   <StatusActionLink href="/">{copy.goHome}</StatusActionLink>
+   <StatusActionLink href="/">
+    {copy.goHome}
+    <ArrowRightIcon className="size-4 shrink-0" aria-hidden="true" />
+   </StatusActionLink>
   </StatusPage>
  );
 }
