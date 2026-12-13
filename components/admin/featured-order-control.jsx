@@ -3,9 +3,16 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Star } from "lucide-react";
 import { toast } from "sonner";
 import { parseAdminInt } from "@/lib/admin/parse-admin-int";
 import { Input } from "@/components/ui/input";
+import {
+ Tooltip,
+ TooltipContent,
+ TooltipProvider,
+ TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
 export function FeaturedOrderControl({
@@ -73,11 +80,13 @@ export function FeaturedOrderControl({
   return (
    <span
     className={cn(
-     "inline-flex h-5 items-stretch overflow-hidden rounded-4xl border border-border bg-background text-xs font-medium",
+     "inline-flex h-6 items-stretch overflow-hidden rounded-4xl border border-emerald-600/30 bg-emerald-50 text-xs font-medium text-emerald-900",
      className
     )}
    >
-    <span className="flex items-center px-2 text-foreground">Vitrin</span>
+    <span className="flex items-center pr-1 pl-1.5" aria-hidden>
+     <Star className="size-3.5 fill-amber-400 text-amber-500" strokeWidth={2} />
+    </span>
     <Input
      ref={inputRef}
      type="number"
@@ -97,7 +106,7 @@ export function FeaturedOrderControl({
        cancelEdit();
       }
      }}
-     className="h-5 w-12 min-w-0 rounded-none border-0 border-l border-border px-1 py-0 text-center text-xs tabular-nums shadow-none focus-visible:ring-0"
+     className="h-6 w-12 min-w-0 rounded-none border-0 border-l border-emerald-600/20 bg-white px-1 py-0 text-center text-xs tabular-nums shadow-none focus-visible:ring-0"
      aria-label="Vitrin sırası"
     />
    </span>
@@ -105,21 +114,32 @@ export function FeaturedOrderControl({
  }
 
  return (
-  <span
-   className={cn(
-    "inline-flex h-5 items-stretch overflow-hidden rounded-4xl border border-border text-xs font-medium text-foreground",
-    className
-   )}
-  >
-   <span className="flex items-center px-2">Vitrin</span>
-   <button
-    type="button"
-    onClick={() => setEditing(true)}
-    className="cursor-pointer border-l border-border bg-muted/40 px-2 tabular-nums text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-    aria-label={`Vitrin sırası: ${displayOrder}. Düzenlemek için tıklayın.`}
-   >
-    {displayOrder}
-   </button>
-  </span>
+  <TooltipProvider delayDuration={150}>
+   <Tooltip>
+    <TooltipTrigger asChild>
+     <span
+      className={cn(
+       "inline-flex h-6 items-stretch overflow-hidden rounded-4xl border border-emerald-600/30 bg-emerald-50 text-xs font-medium text-emerald-900",
+       className
+      )}
+     >
+      <span className="flex items-center pr-1 pl-1.5" aria-hidden>
+       <Star className="size-3.5 fill-amber-400 text-amber-500" strokeWidth={2} />
+      </span>
+      <button
+       type="button"
+       onClick={() => setEditing(true)}
+       className="cursor-pointer border-l border-emerald-600/20 bg-emerald-100 px-2 tabular-nums text-emerald-900 transition-colors hover:bg-emerald-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+       aria-label={`Vitrin sırası: ${displayOrder}. Düzenlemek için tıklayın.`}
+      >
+       {displayOrder}
+      </button>
+     </span>
+    </TooltipTrigger>
+    <TooltipContent side="top" sideOffset={6} className="font-medium">
+     Vitrin sırası: {displayOrder}
+    </TooltipContent>
+   </Tooltip>
+  </TooltipProvider>
  );
 }

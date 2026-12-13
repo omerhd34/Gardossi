@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { MdSearch } from "react-icons/md";
+import { BadgePercent } from "lucide-react";
+import { MdSearch, MdVisibility, MdVisibilityOff } from "react-icons/md";
 import { AdminFormSelect } from "@/components/admin/admin-form-select";
 import { AdminMobileList, AdminMobileListItem } from "@/components/admin/admin-mobile-list";
 import { AdminTablePagination } from "@/components/admin/admin-table-pagination";
@@ -12,7 +13,6 @@ import { SortableTableHead } from "@/components/admin/sortable-table-head";
 import { sortRows } from "@/lib/admin/table-sort";
 import { useAdminTablePagination } from "@/lib/admin/use-admin-table-pagination";
 import { getProductPriceTotal } from "@/lib/product-utils";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -24,6 +24,12 @@ import {
  TableHeader,
  TableRow,
 } from "@/components/ui/table";
+import {
+ Tooltip,
+ TooltipContent,
+ TooltipProvider,
+ TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
 const SORT_COLUMNS = {
@@ -54,6 +60,58 @@ const STATUS_FILTER_OPTIONS = [
 ];
 
 const TABLE_TEXT_MAX_LENGTH = 20;
+
+function StatusIconTooltip({ label, children }) {
+ return (
+  <TooltipProvider delayDuration={150}>
+   <Tooltip>
+    <TooltipTrigger asChild>{children}</TooltipTrigger>
+    <TooltipContent side="top" sideOffset={6} className="font-medium">
+     {label}
+    </TooltipContent>
+   </Tooltip>
+  </TooltipProvider>
+ );
+}
+
+function PublishStatusIcon({ isPublished }) {
+ const label = isPublished ? "Yayında" : "Taslak";
+ const Icon = isPublished ? MdVisibility : MdVisibilityOff;
+
+ return (
+  <StatusIconTooltip label={label}>
+   <span
+    role="img"
+    tabIndex={0}
+    aria-label={label}
+    className={cn(
+     "inline-flex size-6 shrink-0 cursor-default items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
+     isPublished
+      ? "bg-primary text-primary-foreground"
+      : "border border-border bg-background text-muted-foreground"
+    )}
+   >
+    <Icon className="size-3.5" aria-hidden />
+   </span>
+  </StatusIconTooltip>
+ );
+}
+
+function SaleStatusIcon() {
+ return (
+  <StatusIconTooltip label="Kampanyalı">
+   <span
+    role="img"
+    tabIndex={0}
+    aria-label="Kampanyalı"
+    className="inline-flex size-6 shrink-0 cursor-default items-center justify-center rounded-full bg-sale text-white outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+   >
+    <BadgePercent className="size-3.5" strokeWidth={2.25} aria-hidden />
+   </span>
+  </StatusIconTooltip>
+ );
+}
+
 
 function truncateTableText(value) {
  if (value == null || value === "") return null;
@@ -321,9 +379,8 @@ export function ProductsTable({ products }) {
           {priceLabel ? (
            <span className="text-sm font-medium tabular-nums">{priceLabel}</span>
           ) : null}
-          <Badge variant={product.isPublished ? "default" : "secondary"}>
-           {product.isPublished ? "Yayında" : "Taslak"}
-          </Badge>
+          <PublishStatusIcon isPublished={product.isPublished} />
+          {product.isOnSale ? <SaleStatusIcon /> : null}
           {product.isFeatured ? (
            <FeaturedOrderControl
             productId={product.id}
@@ -357,9 +414,9 @@ export function ProductsTable({ products }) {
          key={key}
          className={cn(
           "px-4 py-3 sm:px-5",
-          key === "category" && "w-36",
-          key === "price" && "w-32",
-          key === "status" && "w-44"
+          key === "category" && "w-52",
+          key === "price" && "w-40",
+          key === "status" && "w-52"
          )}
         >
          <SortableTableHead
@@ -371,7 +428,7 @@ export function ProductsTable({ products }) {
          />
         </TableHead>
        ))}
-       <TableHead className="w-28 px-4 py-3 text-center sm:px-5">İşlem</TableHead>
+       <TableHead className="w-32 px-4 py-3 text-center sm:px-5">İşlem</TableHead>
       </TableRow>
      </TableHeader>
      <TableBody>
@@ -405,9 +462,8 @@ export function ProductsTable({ products }) {
           </TableCell>
           <TableCell className="px-4 py-3 sm:px-5">
            <div className="flex flex-wrap items-center gap-1">
-            <Badge variant={product.isPublished ? "default" : "secondary"}>
-             {product.isPublished ? "Yayında" : "Taslak"}
-            </Badge>
+            <PublishStatusIcon isPublished={product.isPublished} />
+            {product.isOnSale ? <SaleStatusIcon /> : null}
             {product.isFeatured ? (
              <FeaturedOrderControl
               productId={product.id}
