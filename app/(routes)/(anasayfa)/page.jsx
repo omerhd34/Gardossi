@@ -16,12 +16,6 @@ const FeaturedProductsGrid = dynamic(() =>
  )
 );
 
-const OnSaleProductsGrid = dynamic(() =>
- import("@/components/home/on-sale-products-grid").then(
-  (module) => module.OnSaleProductsGrid
- )
-);
-
 const BrandExperienceBanner = dynamic(() =>
  import("@/components/home/brand-experience-banner").then(
   (module) => module.BrandExperienceBanner
@@ -31,7 +25,7 @@ const BrandExperienceBanner = dynamic(() =>
 export const revalidate = 60;
 
 export default async function Anasayfa() {
- const { featuredProducts, onSaleProducts } = await getHomePageData();
+ const { featuredProducts } = await getHomePageData();
 
  return (
   <>
@@ -39,7 +33,6 @@ export default async function Anasayfa() {
    <HeroSection />
    <CategoriesShowcase />
    <FeaturedProductsGrid products={featuredProducts} />
-   <OnSaleProductsGrid products={onSaleProducts} />
    <BrandExperienceBanner />
   </>
  );
