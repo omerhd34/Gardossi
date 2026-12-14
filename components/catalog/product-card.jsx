@@ -16,6 +16,65 @@ import { navPressClass, productCardKalifClass } from "@/lib/layout/shared-styles
 import { catalogProductCardClass } from "@/lib/layout/product-styles";
 import { cn } from "@/lib/utils";
 
+function SaleHangTag({ label, isLarge, hasPrice }) {
+ return (
+  <span
+   className={cn(
+    "relative flex origin-[82%_0.3125rem] -rotate-3",
+    "animate-[sale-tag-swing_2.8s_ease-in-out_infinite] motion-reduce:animate-none!",
+    "-mr-2 lg:-mr-2.5 ultra:-mr-3.5 tv:-mr-4",
+    hasPrice ? "mt-5 lg:mt-6 ultra:mt-8 tv:mt-10" : "mt-1"
+   )}
+  >
+   {hasPrice ? (
+    <svg
+     viewBox="0 0 10 40"
+     preserveAspectRatio="none"
+     className="absolute bottom-[calc(100%-0.3125rem)] left-[82%] h-7 w-2.5 -translate-x-1/2 overflow-visible drop-shadow-[0_1px_1px_rgb(0_0_0/40%)] lg:h-8 ultra:h-10 ultra:w-3 tv:h-12 tv:w-3.5"
+     aria-hidden
+    >
+     <path
+      d="M5 1 C 0.5 11, 0.5 29, 5 39 C 9.5 29, 9.5 11, 5 1 Z"
+      fill="none"
+      stroke="#d8bb88"
+      strokeWidth="2"
+      strokeLinejoin="round"
+      vectorEffect="non-scaling-stroke"
+     />
+     <path
+      d="M5 1 C 0.5 11, 0.5 29, 5 39 C 9.5 29, 9.5 11, 5 1 Z"
+      fill="none"
+      stroke="#9a7743"
+      strokeWidth="2"
+      strokeDasharray="1.2 2.2"
+      strokeLinejoin="round"
+      vectorEffect="non-scaling-stroke"
+     />
+    </svg>
+   ) : null}
+   <span
+    className={cn(
+     "relative rounded-[0.65rem] border border-[#f4b4b4]/55 ultra:rounded-xl tv:rounded-2xl bg-linear-to-b from-[#cf2a32] to-[#931821] flex items-center justify-center text-center leading-none font-bold uppercase tracking-wide text-white",
+     "shadow-[0_6px_16px_rgb(0_0_0/28%),inset_0_1px_0_rgb(255_255_255/25%)]",
+     isLarge
+      ? "px-2.5 py-2 text-[0.65rem] lg:px-3 lg:py-2.5 lg:text-xs ultra:px-4 ultra:py-3 ultra:text-base tv:px-5 tv:py-3.5 tv:text-lg"
+      : "px-2 py-1.5 text-[0.55rem] lg:px-2.5 lg:py-2 lg:text-[0.65rem] ultra:px-3.5 ultra:py-2.5 ultra:text-xs tv:px-4 tv:py-3 tv:text-sm"
+    )}
+   >
+    <span
+     className="pointer-events-none absolute inset-[1.5px] rounded-[0.55rem] border border-[#ffd2d2]/70 ultra:inset-0.5 ultra:rounded-[0.6rem] tv:inset-0.75 tv:rounded-[0.8rem]"
+     aria-hidden
+    />
+    <span
+     className="absolute top-0.75 left-[82%] size-1 -translate-x-1/2 rounded-full bg-black/55 ring-1 ring-[#c9b48a] shadow-[inset_0_1px_1px_rgb(0_0_0/50%)]"
+     aria-hidden
+    />
+    {label}
+   </span>
+  </span>
+ );
+}
+
 export function ProductCard({
  product,
  className,
@@ -83,16 +142,28 @@ export function ProductCard({
 
      <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/40 via-transparent to-black/15" />
 
-     {priceLabel ? (
-      <OverlaySurface
+     {priceLabel || isOnSale ? (
+      <div
        className={cn(
-        badgeClassName,
-        "absolute top-3 right-3 z-10 w-fit shrink-0 origin-top-right",
+        "absolute top-3 right-3 z-10 flex flex-col items-end",
         "lg:top-4 lg:right-4 ultra:top-5 ultra:right-5 tv:top-6 tv:right-6"
        )}
       >
-       {priceLabel}
-      </OverlaySurface>
+       {priceLabel ? (
+        <OverlaySurface
+         className={cn(badgeClassName, "w-fit shrink-0 origin-top-right")}
+        >
+         {priceLabel}
+        </OverlaySurface>
+       ) : null}
+       {isOnSale ? (
+        <SaleHangTag
+         label={t("product.onSale")}
+         isLarge={isCatalog}
+         hasPrice={Boolean(priceLabel)}
+        />
+       ) : null}
+      </div>
      ) : null}
 
      <div
@@ -109,16 +180,6 @@ export function ProductCard({
       >
        {bottomLabel}
       </OverlaySurface>
-      {isOnSale ? (
-       <span
-        className={cn(
-         badgeClassName,
-         "w-fit shrink-0 origin-bottom-right border border-white/35 bg-sale/65 font-semibold backdrop-blur-sm uppercase tracking-wide text-white shadow-[0_4px_16px_rgb(0_0_0/18%)]"
-        )}
-       >
-        {t("product.onSale")}
-       </span>
-      ) : null}
      </div>
     </Link>
 

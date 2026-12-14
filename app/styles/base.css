@@ -468,6 +468,11 @@
   }
 }
 
+@keyframes sale-tag-swing {
+  0%, 100% { rotate: -4deg; }
+  50% { rotate: 3deg; }
+}
+
 @keyframes mobile-nav-drawer-in {
   from {
     transform: translateX(-100%);
